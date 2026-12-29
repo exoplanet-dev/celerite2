@@ -38,7 +38,7 @@ class GaussianProcess(BaseGaussianProcess):
         self._log_det = np.sum(np.log(self._d))
 
         def _bad(_):
-            return -np.inf, np.inf
+            return -np.inf, -np.inf
 
         def _good(_):
             return self._log_det, -0.5 * (

@@ -157,9 +157,9 @@ class Term {
     ar << ar_, std::get<0>(coeffs);
     cr << cr_, std::get<1>(coeffs);
     ac << ac_, std::get<2>(coeffs);
-    bc << ac_, std::get<3>(coeffs);
-    cc << ac_, std::get<4>(coeffs);
-    dc << ac_, std::get<5>(coeffs);
+    bc << bc_, std::get<3>(coeffs);
+    cc << cc_, std::get<4>(coeffs);
+    dc << dc_, std::get<5>(coeffs);
 
     Term<NewScalar, sum_width<Width, Other::Width>::value> new_term;
     new_term.set_coefficients(ar, cr, ac, bc, cc, dc);
