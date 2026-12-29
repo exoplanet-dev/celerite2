@@ -79,7 +79,7 @@ class GaussianProcess(BaseGaussianProcess):
             if not quiet:
                 raise
             self._log_det = -np.inf
-            self._norm = np.inf
+            self._norm = -np.inf
         else:
             self._log_det = np.sum(np.log(self._d))
             self._norm = -0.5 * (

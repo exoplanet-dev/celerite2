@@ -235,3 +235,15 @@ def test_errors():
 
     with pytest.raises(ValueError):
         gp.predict(y, t=np.tile(t[:, None], (1, 5)))
+
+
+def test_quiet_log_likelihood(data):
+    x, diag, y, t = data
+    term = terms.SHOTerm(S0=1.0, w0=0.5, Q=3.0)
+    gp = celerite2.GaussianProcess(term)
+    gp.compute(x, diag=diag)
+    assert np.isfinite(gp.log_likelihood(y))
+
+    # When the factorization fails with `quiet`, the likelihood is -inf
+    gp.compute(x, diag=-10 * diag, quiet=True)
+    assert gp.log_likelihood(y) == -np.inf

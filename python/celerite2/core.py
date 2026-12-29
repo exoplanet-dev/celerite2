@@ -203,7 +203,7 @@ class BaseGaussianProcess:
         self._diag = None
         self._size = None
         self._log_det = -np.inf
-        self._norm = np.inf
+        self._norm = -np.inf
 
         self._setup()
 

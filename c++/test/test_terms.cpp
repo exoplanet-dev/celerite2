@@ -81,3 +81,40 @@ TEST_CASE("check the coefficients for a sum of terms", "[terms]") {
   REQUIRE(dc(0) == d);
   REQUIRE(width == 3);
 }
+
+namespace {
+template <typename Kernel>
+double evaluate_kernel(const Kernel &kernel, double tau) {
+  auto coeffs = kernel.get_coefficients();
+  auto ar     = std::get<0>(coeffs);
+  auto cr     = std::get<1>(coeffs);
+  auto ac     = std::get<2>(coeffs);
+  auto bc     = std::get<3>(coeffs);
+  auto cc     = std::get<4>(coeffs);
+  auto dc     = std::get<5>(coeffs);
+
+  double value = 0.0;
+  for (Eigen::Index j = 0; j < ar.rows(); ++j) value += ar(j) * std::exp(-cr(j) * tau);
+  for (Eigen::Index j = 0; j < ac.rows(); ++j) {
+    double arg = dc(j) * tau;
+    value += std::exp(-cc(j) * tau) * (ac(j) * std::cos(arg) + bc(j) * std::sin(arg));
+  }
+  return value;
+}
+} // namespace
+
+TEST_CASE("check the kernel value for a sum of terms with complex components", "[terms]") {
+  celerite2::SHOTerm<double> term1(1.0, 1.0, 2.0);
+  celerite2::RealTerm<double> term2(0.5, 0.1);
+  celerite2::SHOTerm<double> term3(0.1, 1.3, 5.3);
+  auto kernel1 = term1 + term2;
+  auto kernel2 = term2 + term1;
+  auto kernel3 = term1 + term3;
+  for (double tau : {0.0, 0.5, 1.0, 2.0, 5.0}) {
+    double expected = evaluate_kernel(term1, tau) + evaluate_kernel(term2, tau);
+    REQUIRE(std::abs(evaluate_kernel(kernel1, tau) - expected) < 1e-12);
+    REQUIRE(std::abs(evaluate_kernel(kernel2, tau) - expected) < 1e-12);
+    expected = evaluate_kernel(term1, tau) + evaluate_kernel(term3, tau);
+    REQUIRE(std::abs(evaluate_kernel(kernel3, tau) - expected) < 1e-12);
+  }
+}
